@@ -3,6 +3,13 @@
 db.sqlite3
 full_backup.json
 templates/
+emails/
+
+# --- Python Cache Files ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
 # --- Virtual Environments (Top Level) ---
 # This hides the folder "before" your BookPrj folder

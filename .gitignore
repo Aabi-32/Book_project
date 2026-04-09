@@ -1,0 +1,11 @@
+# --- Environment & Security ---
+.env
+db.sqlite3
+full_backup.json
+templates/
+
+# --- Virtual Environments (Top Level) ---
+# This hides the folder "before" your BookPrj folder
+.test_vnv/
+venv/
+env/

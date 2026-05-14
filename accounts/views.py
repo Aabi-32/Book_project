@@ -37,21 +37,35 @@ class CreateAccount(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
     
-    def patch(self, request):
-        data = request.data
 
-        serializer = UserProfileUpdateSerializer(data)
+
+
+class UpdateUserAccount(APIView):
+    permission_classes = [AllowAny]
+
+    def patch(self, request):
+        serializer = UserProfileUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
+
         try:
-            user = ProfileService.update_user_profile(request.user, serializer.validated_data)
-            Response({
-                'message': 'the users info was updated correctly',
-            })
+            ProfileService.update_user_profile(request.user, serializer.validated_data)
+            return Response({'message': 'the users info was updated correctly'})
         except AccountException as e:
-            Response({
-                'code': e.code,
-                'message': e.message
-            },
-              status=status.HTTP_400_BAD_REQUEST
+            return Response(
+                {'code': e.code, 'message': e.message},
+                status=status.HTTP_400_BAD_REQUEST,
             )
+
+class UserProfile(APIView):
+
+    def get(self, request):
+        try:
+            userInfo = ProfileService.get_user_profile(request.user)
+            return Response(userInfo)
+        except AccountException as e:
+            return Response(
+                {'code': e.code, 'message': e.message},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    

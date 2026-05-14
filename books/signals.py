@@ -5,40 +5,6 @@ from .Services import (
     BookService, BorrowService, Borrow_created, Borrow_returned, Extent_Borrow )
 
 
-# ── Email handlers ────────────────────────────────────────────────────────────
-
-@receiver(Borrow_created, sender=BookService)
-def send_borrowed_book_email(sender, book, borrow_record, **kwargs):
-    send_mail(
-        'Borrow Confirmed',
-        f'You have borrowed "{book.title}". Thank you for your time.',
-        'admin@ma.com',
-        [borrow_record.member.user.email],
-        fail_silently=True,
-    )
-
-
-@receiver(Borrow_returned, sender=BookService)
-def send_returned_book_email(sender, borrow_record, actor, book, **kwargs):
-    if borrow_record.is_returned:
-        send_mail(
-            'Return Confirmed',
-            f'You have returned "{book.title}". Thank you for reading our books.',
-            'admin@ma.com',
-            [borrow_record.member.user.email],
-            fail_silently=True,
-        )
-
-
-@receiver(Extent_Borrow, sender=BorrowService)
-def send_extended_borrow_email(sender, borrow_record, **kwargs):
-    send_mail(
-        'Due Date Extended',
-        f'Your borrow duration has been extended to "{borrow_record.due_date}". Thank you for reading our books.',
-        'admin@ma.com',
-        [borrow_record.member.user.email],
-        fail_silently=True,
-    )
 
 
 # ── Audit log handlers ────────────────────────────────────────────────────────

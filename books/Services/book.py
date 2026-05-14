@@ -12,6 +12,11 @@ from .exception import (
     ActiveBorrowNotFoundError
 )
 
+from ..tasks import (
+    send_borrowed_book_email,
+    send_returned_book_email,
+)
+
 Borrow_created = Signal()
 Borrow_returned = Signal()
 
@@ -31,6 +36,7 @@ class BookService:
     @staticmethod
     @transaction.atomic
     def borrow_book(book, member):
+
 
         if book.available_copies <= 0:
             raise BookNotAvailableError(book.title)
@@ -52,6 +58,8 @@ class BookService:
             member=member,
             due_date=timezone.now().date() + timedelta(days=14),
         )
+
+        send_borrowed_book_email.delay(user = member.user , borrow_record=borrow_record, book=book)
 
         Borrow_created.send(
             sender=BookService,
@@ -94,6 +102,8 @@ class BookService:
             Book.objects.filter(pk=book.pk).update(
                 available_copies=F("available_copies") + 1
             )
+
+            send_returned_book_email.delay( user= user, borrow_record = active_record, book=book)
 
             Borrow_returned.send(
                 sender=BookService,

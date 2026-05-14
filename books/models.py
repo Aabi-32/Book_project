@@ -68,14 +68,21 @@ class BorrowRecord (models.Model):
    due_date = models.DateField()
    return_date = models.DateField(null=True, blank=True)
    is_returned = models.BooleanField(default=False)
+  
 
    def __str__(self):
        return f"{self.book.title} borrowed by {self.member.user.first_name}"
    
+   @property
+   def is_overdue(self):
+       """Check if the book is overdue (not returned and past due date)"""
+       if self.is_returned:
+           return False
+       return timezone.now().date() > self.due_date
    
    def save(self, *args, **kwargs):
        
-       if not self.due_date:
+       if not self.due_date  or  self.due_date < timezone.now().date():
            self.due_date = timezone.now().date() + timedelta(days=14)
       
        super().save( *args, **kwargs)

@@ -11,6 +11,15 @@ class Bookfilter(django_filters.FilterSet):
         fields=['genre', 'author']
 
 
+class BorrowRecordFilter(django_filters.FilterSet):
+    book_title = django_filters.CharFilter(field_name='book__title', lookup_expr='icontains')
+    borrowed_after = django_filters.DateFilter(field_name='borrowed_date', lookup_expr='gte')
+
+    class Meta:
+        model = BorrowRecord
+        fields = ['book_title', 'borrowed_after']
+
+
 class OverdueRecordFilter(django_filters.FilterSet):
 
     due_date_from= django_filters.DateFilter(field_name='due_date', lookup_expr='gte')

@@ -1,0 +1,5 @@
+# Handle text files automatically
+* text=auto
+
+# CRITICAL: Force shell scripts to ALWAYS use LF (Linux format)
+*.sh text eol=lf

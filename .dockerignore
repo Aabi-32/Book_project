@@ -1,0 +1,38 @@
+# Virtual Environments
+.test_vnv/
+venv/
+env/
+
+# Environment Variables
+.env
+.env.*
+
+# Python Cache & Build
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Database & Backups
+*.sqlite3
+db.sqlite3
+full_backup.json
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

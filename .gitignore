@@ -15,4 +15,5 @@ __pycache__/
 # This hides the folder "before" your BookPrj folder
 .test_vnv/
 venv/
-env/
+env
+*.logs

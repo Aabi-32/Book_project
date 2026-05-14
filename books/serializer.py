@@ -27,7 +27,8 @@ class BookSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Book
-        fields = ['title', 'author', 'author_id', 'isbn' , 'published' , 'genre', 'total_copies', 'available_copies', 'is_available']
+        fields = ['id','title', 'author', 'author_id', 'isbn' , 'published' , 'genre', 'total_copies', 'available_copies', 'is_available']
+        read_only_fields =['id']
     def validate(self, attr):
         instance = getattr(self, 'instance', None)
     
@@ -57,13 +58,25 @@ class BarrowSerializer(serializers.ModelSerializer):
     book_id = serializers.PrimaryKeyRelatedField(queryset= Book.objects.all(), source='book', write_only = True)
 
     book = BookSerializer(read_only = True)
+    is_overdue = serializers.SerializerMethodField(read_only=True)
+    time_diffrence = serializers.SerializerMethodField(read_only = True)
 
     class Meta:
         model = BorrowRecord
-        fields =['id', 'book', 'book_id', 'borrowed_date', 'due_date', 'is_returned']
-        read_only_fields =['id', 'borrowed_date', 'due_date', 'is_returned']
+        fields =['id', 'book', 'book_id', 'borrowed_date', 'due_date', 'is_returned', 'is_overdue', 'time_diffrence']
+        read_only_fields =['id', 'borrowed_date', 'due_date', 'is_returned', 'is_overdue']
 
-  
+    def get_is_overdue(self, obj):
+        # Uses the annotated field from the queryset for efficiency
+        if hasattr(obj, 'annotated_is_overdue'):
+            return obj.annotated_is_overdue
+        # Fallback to property for single object access
+        return obj.is_overdue
+
+    def get_time_diffrence(self, obj):
+        if hasattr(obj, 'time_diffrence') and obj.time_diffrence is not None:
+            return abs(obj.time_diffrence.days)
+        return 0
 
   
 

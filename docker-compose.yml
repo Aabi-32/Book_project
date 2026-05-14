@@ -1,0 +1,39 @@
+name: docker_bookprj
+
+services:
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    container_name: first_cont
+    ports:
+        - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    
+  db:
+    image: postgres:alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment: 
+     - POSTGRES_DB=${DB_NAME}
+     - POSTGRES_USER=${DB_USER}
+     - POSTGRES_PASSWORD=${DB_PASSWORD}
+  redis:
+    image: redis:latest
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+
+  fake_smtp:
+     image: mailhog/mailhog
+     ports:
+     - 1025:1025
+     - 8025:8025
+
+volumes:
+  postgres_data:

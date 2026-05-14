@@ -4,17 +4,21 @@ from django.utils import timezone
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from .permission import BookManagementPerm , RealUsersPerm , AuthorEditorPerm , BorrowPerm
+from .throttles import CustomAnonRateThrottle , CustomUserRateThrottle
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
-from .filters import Bookfilter, OverdueRecordFilter
+from .filters import Bookfilter, OverdueRecordFilter, BorrowRecordFilter
 from .models import Author
-from django.db.models import Min, Count
+from django.db.models import Min, Count , F , Value
 from .serializer import AuthorSerializer , BookSerializer  , BarrowSerializer
 from .Services import BookService
 from .Services import BorrowService
 from .Services import LibraryException
+import time
 
 
 
@@ -23,7 +27,8 @@ class AuthorViewSet(viewsets.ModelViewSet):
  
     queryset = Author.objects.all()
     serializer_class = AuthorSerializer
-    permission_classes =[IsAuthenticated , AuthorEditorPerm]
+    #permission_classes =[IsAuthenticated , AuthorEditorPerm]
+    throttle_classes= [CustomAnonRateThrottle , CustomUserRateThrottle]
     # permission_classes = [IsAuthenticated]  # Uncomment to require login
 
     # ----- OPTIONAL: Override methods if you need custom behavior -----
@@ -49,9 +54,10 @@ class BookViewSet(viewsets.ModelViewSet):
     ordering =['-published']
 
     def get_queryset(self):
+        
         return BookService.get_books()
 
-
+    @method_decorator(cache_page(60*1 , key_prefix="book_list"))
     def list(self, request):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
@@ -95,18 +101,26 @@ class BookViewSet(viewsets.ModelViewSet):
 class BorrowViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = BarrowSerializer
-    permission_classes = [IsAuthenticated , BorrowPerm]
+    permission_classes = [IsAuthenticated, BorrowPerm]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_class = BorrowRecordFilter
+    search_fields = ['book__title']
+    
 
     def get_queryset(self):
         return BorrowService.get_borrows(self.request.user)
 
     def list(self, request, *args, **kwargs):
+        # Get annotated queryset with is_overdue field
+        queryset = BorrowService.get_borrows_with_overdue_status(self.request.user)
+        # Apply filters (DjangoFilterBackend, SearchFilter, etc.)
+        queryset = self.filter_queryset(queryset)
+        serializer = self.get_serializer(queryset, many=True)
         
-        queryset = self.filter_queryset(self.get_queryset())
-        serializer = self.get_serializer(queryset, many= True)
         return Response({
                 'count': queryset.count(),
-                'Result': serializer.data   } )
+                'result': serializer.data
+        })
 
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
@@ -133,26 +147,7 @@ class BorrowViewSet(viewsets.ReadOnlyModelViewSet):
                         'result': serializer.data})
 
 
-    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
-    def summary(self, request):
-        
-        today = timezone.now().date()
-        record = self.get_queryset()
-        Active = record.filter(is_returned = False, due_date__gte=today)
-        Overdue = record.filter(is_returned = False, due_date__lt=today)
 
-        min_duedate= record.filter(is_returned = False).aggregate( min_date= Min('due_date'))
-        target_date = min_duedate['min_date']
-        nearest_record = record.filter(is_returned = False, due_date=target_date).first()
-
-
-        return Response({
-            'Readed': record.count(),
-            'active_count': Active,
-            'overdue_count': Overdue ,
-            'nearest_duedate': target_date,
-            'to_return':  nearest_record.book.title
-        })
 
     
     
@@ -175,14 +170,12 @@ class AdminViewSet(viewsets.ModelViewSet):
         if self.action== 'list':
             record= BorrowService.get_borrows(self.request.user)
             return record.filter(is_returned=False)
-        if self.action=='retreive':
+        if self.action=='retrieve':
             record= BorrowService.get_borrows(self.request.user)
             return record.filter(is_returned=False)
             
 
-        if self.action== 'list':
-            record= BorrowService.get_borrows(self.request.user)
-            return record.filter(is_returned=False)
+     
             
          
         return BorrowService.get_borrows(self.request.user)
@@ -218,7 +211,7 @@ class AdminViewSet(viewsets.ModelViewSet):
 
             'total_overdue': queryset.count(),
             'total_unique_members': queryset.values('member').distinct().count(),
-            'most_overdue_book': queryset.values('book_title').annotate(count=Count('id')).order_by('-count').first()
+            'most_overdue_book': queryset.values('book__title').annotate(count=Count('id')).order_by('-count').first()
 
         }   
 

@@ -3,7 +3,9 @@ from ..models import Book, BorrowRecord
 from django.utils import timezone
 from datetime import timedelta ,datetime
 from django.dispatch import Signal
+from django.db.models import Case, When, BooleanField, Q , ExpressionWrapper , Value , F , fields
 from .exception import BookAlreadyReturnedError, BookAlreadyOverdueError ,BookExtendDateRuleError ,BookExtendLimitRuleError , BookExtendValidDateNotReached , LibraryException
+from ..tasks import send_extended_borrow_email
 
 Extent_Borrow = Signal()
 
@@ -22,6 +24,27 @@ class BorrowService:
             return BorrowService.base_queryset().filter(member=user.member_profile)
         except ObjectDoesNotExist:
             return BorrowService.base_queryset().none()
+
+    @staticmethod
+    def get_borrows_with_overdue_status(user):
+        """Get borrows with is_overdue annotation for efficient database queries"""
+        today = timezone.now().date()
+        
+        queryset = BorrowService.get_borrows(user).annotate(
+            annotated_is_overdue=Case(
+                When(
+                    Q(is_returned=False) & Q(due_date__lt=today),
+                    then=True
+                ),
+                default=False,
+                output_field=BooleanField()
+            ),
+            time_diffrence = ExpressionWrapper(
+                Value(today) - F('due_date'),
+                output_field= fields.DurationField()
+            )
+        )
+        return queryset
 
     @staticmethod
     def extend_borrow_date(record, data):
@@ -59,6 +82,8 @@ class BorrowService:
 
 
         record.save(update_fields=['due_date'])
+
+        send_extended_borrow_email.delay(user= record.member.user, borrow_record= record, book= record.book)
 
         Extent_Borrow.send(
             sender=BorrowService,

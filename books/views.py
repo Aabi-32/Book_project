@@ -33,7 +33,7 @@ class AuthorViewSet(viewsets.ModelViewSet):
 
     # ----- OPTIONAL: Override methods if you need custom behavior -----
 
-   
+    @method_decorator(cache_page(60*5, key_prefix ="Author_list"))
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
         page = self.paginate_queryset(queryset)
@@ -145,18 +145,8 @@ class BorrowViewSet(viewsets.ReadOnlyModelViewSet):
 
         return Response({'count': overdue_record.count(),
                         'result': serializer.data})
-
-
-
-
+  
     
-    
-
- 
-
-
-
-
 class AdminViewSet(viewsets.ModelViewSet):
     serializer_class = BarrowSerializer
     permission_classes=[IsAuthenticated,BorrowPerm]

@@ -1,4 +1,4 @@
-from django.core.mail import send_mail
+#rom django.core.mail import send_mail
 from django.dispatch import receiver
 from books.models import AuditLog
 from .Services import (
@@ -7,7 +7,7 @@ from .Services import (
 
 
 
-# ── Audit log handlers ────────────────────────────────────────────────────────
+# Audit log handlers 
 
 @receiver(Borrow_created, sender=BookService)
 def audit_borrow_created(sender, book, borrow_record, **kwargs):
@@ -47,3 +47,7 @@ def audit_borrow_extended(sender, borrow_record, **kwargs):
             'new_due_date': str(borrow_record.due_date),
         },
     )
+
+
+# cache invalidation strategy:
+# i will put it here. 

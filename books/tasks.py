@@ -3,10 +3,14 @@ from django.template.loader import render_to_string
 from django.core.mail import send_mail
 
 
-@shared_task
+@shared_task(
+          autoretry_for =(Exception,),
+          rerty_backoff = True,
+          retry_kwargs = {"max_retries": 3,}
+)
 def send_borrowed_book_email(user, book, borrow_record, **kwargs):
 
-    try:
+    
 
         context = {
             "user": user,
@@ -26,14 +30,16 @@ def send_borrowed_book_email(user, book, borrow_record, **kwargs):
         
         
         
-        
-    except Exception as e:
-        print(f"Error sending borrow confirmation email to {user.email}: {str(e)}")
+    
 
 
-@shared_task
+@shared_task(
+          autoretry_for =(Exception,),
+          rerty_backoff = True,
+          retry_kwargs = {"max_retries": 3,}
+)
 def send_returned_book_email(user, borrow_record, book, **kwargs):
-    try:
+  
 
         context = {
             "user": user,
@@ -52,14 +58,15 @@ def send_returned_book_email(user, borrow_record, book, **kwargs):
         
         
         
-        
-    except Exception as e:
-        print(f"Error sending return confirmation email to {user.email}: {str(e)}")
+    
 
-
-@shared_task
+@shared_task(
+          autoretry_for =(Exception,),
+          rerty_backoff = True,
+          retry_kwargs = {"max_retries": 3,}
+)
 def send_extended_borrow_email(user, borrow_record, book, **kwargs):
-    try:
+   
 
         context = {
             "user": user,
@@ -80,7 +87,7 @@ def send_extended_borrow_email(user, borrow_record, book, **kwargs):
         
         
         
-    except Exception as e:
-        print(f"Error sending return confirmation email to {user.email}: {str(e)}")
+   
+   
 
 # more here       

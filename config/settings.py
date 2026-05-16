@@ -177,7 +177,7 @@ EMAIL_PORT = 1025
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
-CELERY_BROKER_URL = 'redis://redis-cache:6379/1'
+CELERY_BROKER_URL = 'redis://redis-cache:6379/2'
 
 LANGUAGE_CODE = 'en-us'
 

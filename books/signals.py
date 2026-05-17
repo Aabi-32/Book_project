@@ -1,6 +1,8 @@
 #rom django.core.mail import send_mail
 from django.dispatch import receiver
-from books.models import AuditLog
+from django.db.models.signals import post_delete, post_save
+from django.core.cache import cache
+from books.models import AuditLog , Book , Author
 from .Services import (
     BookService, BorrowService, Borrow_created, Borrow_returned, Extent_Borrow )
 
@@ -51,3 +53,15 @@ def audit_borrow_extended(sender, borrow_record, **kwargs):
 
 # cache invalidation strategy:
 # i will put it here. 
+@receiver(post_save , sender=Book)
+@receiver(post_delete, sender= Book )
+def invalidate_book_list_cache(sender,instance, **kwargs):
+    cache.delete_pattern(":1:book_list*")
+
+
+
+@receiver(post_save , sender=Author)
+@receiver(post_delete, sender= Author )
+def invalidate_author_list_cache(sender,instance, **kwargs):
+    cache.delete_pattern(":1:Author_list*")
+

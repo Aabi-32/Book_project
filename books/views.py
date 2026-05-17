@@ -31,7 +31,7 @@ class AuthorViewSet(viewsets.ModelViewSet):
     throttle_classes= [CustomAnonRateThrottle , CustomUserRateThrottle]
     # permission_classes = [IsAuthenticated]  # Uncomment to require login
 
-    # ----- OPTIONAL: Override methods if you need custom behavior -----
+    
 
     @method_decorator(cache_page(60*5, key_prefix ="Author_list"))
     def list(self, request, *args, **kwargs):

@@ -5,7 +5,7 @@ from django.core.mail import send_mail
 
 @shared_task(
           autoretry_for =(Exception,),
-          rerty_backoff = True,
+          retry_backoff = True,
           retry_kwargs = {"max_retries": 3,}
 )
 def send_borrowed_book_email(user, book, borrow_record, **kwargs):
@@ -35,7 +35,7 @@ def send_borrowed_book_email(user, book, borrow_record, **kwargs):
 
 @shared_task(
           autoretry_for =(Exception,),
-          rerty_backoff = True,
+          retry_backoff = True,
           retry_kwargs = {"max_retries": 3,}
 )
 def send_returned_book_email(user, borrow_record, book, **kwargs):
@@ -62,7 +62,7 @@ def send_returned_book_email(user, borrow_record, book, **kwargs):
 
 @shared_task(
           autoretry_for =(Exception,),
-          rerty_backoff = True,
+          retry_backoff = True,
           retry_kwargs = {"max_retries": 3,}
 )
 def send_extended_borrow_email(user, borrow_record, book, **kwargs):

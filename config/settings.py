@@ -14,10 +14,16 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
+from config.logging import LOGGING_CONFIG , ensure_log_directory
+
+ensure_log_directory()
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
 
 
 # Quick-start development settings - unsuitable for production
@@ -192,3 +198,6 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+LOGGING = LOGGING_CONFIG

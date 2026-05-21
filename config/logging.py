@@ -1,27 +1,4 @@
-# config/logging_config.py
-"""
-STANDALONE LOGGING CONFIGURATION FOR BOOKPRJ
-=============================================
 
-TECHNICAL ARCHITECTURE:
-- This file defines how Django logs are handled across the entire application
-- Connection: settings.py imports this dict and assigns it to LOGGING = LOGGING_CONFIG
-- Python's logging module reads this configuration at Django startup
-- All loggers, handlers, and formatters are centralized here for easy expansion
-
-LOG FLOW:
-1. Logger (e.g., logger = logging.getLogger(__name__)) → emits log message
-2. Logger checks LOG LEVEL (is message important enough?)
-3. Logger passes to Handler(s) (where should this message go?)
-4. Handler applies Formatter (how should message be formatted?)
-5. Handler outputs to destination (console, file, etc.)
-
-KEY CONCEPTS:
-- LEVEL: Severity filter (DEBUG < INFO < WARNING < ERROR < CRITICAL)
-- PROPAGATE: If True, messages bubble up to parent loggers (useful for hierarchy)
-- HANDLERS: List of destinations where logs are sent
-- FORMATTERS: String templates that define log message structure
-"""
 
 import os
 from pathlib import Path
@@ -31,28 +8,29 @@ load_dotenv()
 # Get BASE_DIR from settings context (settings.py will have access to this)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-ENVIRONMENT = os.environ.get("ENVIRONMENT" , "development");
+ENVIRONMENT = os.environ.get('ENVIRONMENT' , 'development');
 
-IS_PRODUCTION = ENVIRONMENT == "production" 
-IS_DEVELOPMENT = ENVIRONMENT ==  "development"
+IS_PRODUCTION = ENVIRONMENT == 'production'
+IS_DEVELOPMENT = ENVIRONMENT ==  'development'
 
 if IS_DEVELOPMENT:
-   LOG_LEVEL = "DEBUG"
+   LOG_LEVEL = 'DEBUG'
    CONSOLE_ENABLED = True
-   CELERY_LOG_LEVEL = 'DEBUG'            # Celery tasks are verbose              # Show in terminal
+   CELERY_LOG_LEVEL = 'DEBUG'            
    FILE_ENABLED = True   
-   LOG_FILE_SIZE_MB = 10                 # Small rotations (dev files change fast)
+   LOG_FILE_SIZE_MB = 10                
    LOG_BACKUP_COUNT = 5  
 
 if IS_PRODUCTION:
-    LOG_LEVEL = "ERROR"
+    LOG_LEVEL = 'ERROR'
     CONSOLE_ENABLED = False
-    CELERY_LOG_LEVEL = 'ERROR'            # Celery tasks are verbose              # Show in terminal
+    CELERY_LOG_LEVEL = 'ERROR'           
     FILE_ENABLED = True   
-    LOG_FILE_SIZE_MB = 100                 # Small rotations (dev files change fast)
+    LOG_FILE_SIZE_MB = 100                
     LOG_BACKUP_COUNT = 25
 
 
+LOG_DIR = os.environ.get('LOG_DIR', os.path.join(BASE_DIR , 'logs'))
 
 
 
@@ -108,8 +86,8 @@ if FILE_ENABLED:
     HANDLERS ['file'] = {
             'level': LOG_LEVEL,                                    # Capture all messages
             'class': 'logging.handlers.RotatingFileHandler',    # Rotates when file gets too big
-            'filename': os.path.join(BASE_DIR, 'logs', 'app.log'),  # Path: BookPrj/logs/app.log
-            'maxBytes': LOG_FILE_SIZE_MB,      # Rotate when file reaches 10MB
+            'filename': os.path.join(LOG_DIR, 'app.log'),  # Path: BookPrj/logs/app.log
+            'maxBytes': LOG_FILE_SIZE_MB * 1024 * 1024,      # Rotate when file reaches 10MB
             'backupCount': LOG_BACKUP_COUNT,                  # Keep 5 backup files (app.log.1, .2, .3, etc.)
             'formatter': 'verbose',            # Use detailed formatter for files
             'encoding': 'utf-8',               # UTF-8 encoding for special characters
@@ -119,8 +97,8 @@ if FILE_ENABLED:
     HANDLERS['books_file'] ={
             'level': LOG_LEVEL,
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'books.log'),
-            'maxBytes': LOG_FILE_SIZE_MB,
+            'filename': os.path.join(LOG_DIR, 'books.log'),
+            'maxBytes': LOG_FILE_SIZE_MB * 1024 * 1024,
             'backupCount': LOG_BACKUP_COUNT,
             'formatter': 'verbose',
             'encoding': 'utf-8',
@@ -132,24 +110,23 @@ if FILE_ENABLED:
     HANDLERS['accounts_file']={
             'level': LOG_LEVEL,
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'accounts.log'),
-            'maxBytes': LOG_FILE_SIZE_MB,
+            'filename': os.path.join(LOG_DIR, 'accounts.log'),
+            'maxBytes': LOG_FILE_SIZE_MB * 1024 * 1024,
             'backupCount': LOG_BACKUP_COUNT,
             'formatter': 'verbose',
             'encoding': 'utf-8',
         }
 
-if FILE_ENABLED and IS_DEVELOPMENT:
+if FILE_ENABLED or IS_DEVELOPMENT:
     HANDLERS['celery_file']= {
             'level': LOG_LEVEL,
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'celery.log'),
-            'maxBytes': LOG_FILE_SIZE_MB,
+            'filename': os.path.join(LOG_DIR, 'celery.log'),
+            'maxBytes': LOG_FILE_SIZE_MB * 1024 * 1024,
             'backupCount': LOG_BACKUP_COUNT,
             'formatter': 'verbose',
             'encoding': 'utf-8',
-        },
-
+        }
 
 if IS_PRODUCTION:
     console_handlers = []
@@ -174,7 +151,7 @@ LOGGERS = {
    
     'root': {
         'level': LOG_LEVEL,                           # Process all DEBUG and above
-        'handlers': ['console', 'file'],            # Send to both console and file
+        'handlers': console_handlers + file_handlers,           # Send to both console and file
         'propagate': False,                         # Don't pass to parent (none exists)
     },
     
@@ -183,7 +160,7 @@ LOGGERS = {
     # Location: Any Celery task (@shared_task, @app.task)
     'celery': {
         'level': LOG_LEVEL,
-        'handlers': ['console', 'celery_file'],    # Console + dedicated Celery file
+        'handlers': celery_handler,     # Console + dedicated Celery file
         'propagate': False,                         # Don't bubble to root logger
     },
     
@@ -192,7 +169,7 @@ LOGGERS = {
     # Captures: Borrow operations, book updates, signals
     'books': {
         'level': LOG_LEVEL,
-        'handlers': ['console', 'books_file'],     # Console + dedicated books file
+        'handlers':   book_file_handlers,     # Console + dedicated books file
         'propagate': False,                         # Isolated from root logger
     },
     
@@ -201,7 +178,7 @@ LOGGERS = {
     # Purpose: More granular control if needed
     'celery.tasks': {
         'level': LOG_LEVEL,
-        'handlers': ['celery_file'],                # Only to Celery file (not console spam)
+        'handlers': celery_handler,               # Only to Celery file (not console spam)
         'propagate': False,                         # Don't bubble up
     },
     
@@ -210,7 +187,7 @@ LOGGERS = {
     # Captures: Complex business logic, validations, errors
     'books.services': {
         'level': LOG_LEVEL,
-        'handlers': ['console', 'books_file'],
+        'handlers':   book_file_handlers,
         'propagate': False,
     },
     
@@ -219,7 +196,7 @@ LOGGERS = {
     # Captures: User registration, password resets, profile updates
     'accounts': {
         'level': LOG_LEVEL,
-        'handlers': ['console', 'accounts_file'],
+        'handlers':  account_file_handler,
         'propagate': False,
     },
     
@@ -228,7 +205,7 @@ LOGGERS = {
     # At INFO level, you'd see every database query, migration, etc.
     'django': {
         'level': 'WARNING',                         # Ignore DEBUG/INFO from Django
-        'handlers': ['console', 'file'],            # But capture WARNINGS and above
+        'handlers': console_handlers + file_handlers,          # But capture WARNINGS and above
         'propagate': False,
     },
     
@@ -246,12 +223,12 @@ LOGGERS = {
 
 
 LOGGING_CONFIG = {
-    'version': 1,                    # Python logging config version (always 1)
-    'disable_existing_loggers': False,  # Keep existing loggers (important!)
-    'formatters': FORMATTERS,        # Reference our formatters defined above
-    'handlers': HANDLERS,            # Reference our handlers defined above
-    'loggers': LOGGERS,              # Reference our loggers defined above
-    'root': LOGGERS.get('root', {}), # Set root logger config
+    'version': 1,                   
+    'disable_existing_loggers': False,  
+    'formatters': FORMATTERS,       
+    'handlers': HANDLERS,           
+    'loggers': LOGGERS,              
+    'root': LOGGERS.get('root', {}), 
 }
 
 

@@ -1,7 +1,9 @@
 from celery import shared_task
 from django.template.loader import render_to_string
 from django.core.mail import send_mail
+import logging 
 
+logger = logging.getLogger('celery.tasks')
 
 @shared_task(
           autoretry_for =(Exception,),
@@ -11,6 +13,7 @@ from django.core.mail import send_mail
 def send_borrowed_book_email(user, book, borrow_record, **kwargs):
 
     
+    try:
 
         context = {
             "user": user,
@@ -28,10 +31,12 @@ def send_borrowed_book_email(user, book, borrow_record, **kwargs):
         html_message=html_message
          )
         
-        
-        
-    
 
+    except Exception as e:    
+          logger.error(f"Error of sending Borrow Confirmation Email: {str(e)}")
+          
+        
+        
 
 @shared_task(
           autoretry_for =(Exception,),
@@ -40,7 +45,7 @@ def send_borrowed_book_email(user, book, borrow_record, **kwargs):
 )
 def send_returned_book_email(user, borrow_record, book, **kwargs):
   
-
+    try:
         context = {
             "user": user,
             "book": book,
@@ -55,7 +60,9 @@ def send_returned_book_email(user, borrow_record, book, **kwargs):
         fail_silently=True,
         html_message=html_message
          )
-        
+
+    except Exception as e:
+         logger.error(f"[Error] sending Return Confirmation email: {str(e)}")   
         
         
     
@@ -67,7 +74,7 @@ def send_returned_book_email(user, borrow_record, book, **kwargs):
 )
 def send_extended_borrow_email(user, borrow_record, book, **kwargs):
    
-
+    try:
         context = {
             "user": user,
             "book": book,
@@ -83,7 +90,9 @@ def send_extended_borrow_email(user, borrow_record, book, **kwargs):
         fail_silently=True,
         html_message=html_message
          )
-        
+
+    except Exception as e:
+        logger.error(f" [Error] sending Due Date extention email : {str(e)}")  
         
         
         

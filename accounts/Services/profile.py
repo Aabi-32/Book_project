@@ -4,6 +4,7 @@ from django.dispatch import Signal
 from ..models import CustomUser
 from books.models import Member
 from books.models import BorrowRecord
+from ..tasks import send_new_user_email
 from .exception import EmailAlreadyExistsError, ProfileCreationError
 
 user_Rigetered= Signal()
@@ -22,10 +23,7 @@ class ProfileService:
             )
 
             Member.objects.create(user=user, phone_number=phone_number)
-            user_Rigetered.send(
-                sender = ProfileService,
-                user = user
-            )
+            send_new_user_email.delay(user)
             return user
         except IntegrityError as exc:
             raise EmailAlreadyExistsError(email) from exc

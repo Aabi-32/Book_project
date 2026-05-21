@@ -11,6 +11,7 @@ from .exception import (
     BookAlreadyReturnedError,
     ActiveBorrowNotFoundError
 )
+import logging
 
 from ..tasks import (
     send_borrowed_book_email,
@@ -20,6 +21,7 @@ from ..tasks import (
 Borrow_created = Signal()
 Borrow_returned = Signal()
 
+logger = logging.getLogger('books.services')
 
 class BookService:
 
@@ -37,8 +39,12 @@ class BookService:
     @transaction.atomic
     def borrow_book(book, member):
 
-
+    
         if book.available_copies <= 0:
+            logger.error(
+                f"[Borrow Failed] No copies available | "
+                f"Book: {book.title} | User: {member.user.email}"
+            )
             raise BookNotAvailableError(book.title)
 
         if BorrowRecord.objects.filter(member=member, is_returned=False).count() >= 3:
@@ -68,7 +74,7 @@ class BookService:
         )
 
         return borrow_record
-  
+         #exception here
 
     @staticmethod
     @transaction.atomic
@@ -116,5 +122,6 @@ class BookService:
         else:
          raise ActiveBorrowNotFoundError(book.id)
         
+         #exception here
 
         

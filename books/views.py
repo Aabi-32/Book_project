@@ -80,6 +80,9 @@ class BookViewSet(viewsets.ModelViewSet):
             return Response({'code': 'member_profile_missing', 'message': 'User does not have a member profile'}, status=status.HTTP_400_BAD_REQUEST)
         except LibraryException as exc:
             return Response({'code': exc.code, 'message': exc.message}, status=status.HTTP_400_BAD_REQUEST)
+       
+        #exception here
+
 
         return Response({'message': 'Book borrowed successfully'}, status=status.HTTP_201_CREATED)
 
@@ -95,6 +98,8 @@ class BookViewSet(viewsets.ModelViewSet):
             return Response({'code': 'member_profile_missing', 'message': 'User does not have a member profile'}, status=status.HTTP_400_BAD_REQUEST)
         except LibraryException as exc:
             return Response({'code': exc.code, 'message': exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        
+         #exception here
 
         return Response({'message': 'Book successfully returned'}, status=status.HTTP_200_OK)
     

@@ -4,6 +4,8 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 import logging
 
+logger = logging.getLogger('celery.tasks')
+
 @shared_task
 def send_new_user_email(user):
     
@@ -27,5 +29,6 @@ def send_new_user_email(user):
             fail_silently=False
         )
     except Exception as e:
-        print(f"Error sending welcome email to {user.email}: {str(e)}")
+        logger.error(f"Error sending welcome email to {user.email}: {str(e)}")
+        
     

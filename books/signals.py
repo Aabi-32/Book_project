@@ -5,9 +5,9 @@ from django.core.cache import cache
 from books.models import AuditLog , Book , Author
 from .Services import (
     BookService, BorrowService, Borrow_created, Borrow_returned, Extent_Borrow )
+import logging 
 
-
-
+logger = logging.getLogger('books')
 
 # Audit log handlers 
 
@@ -56,12 +56,26 @@ def audit_borrow_extended(sender, borrow_record, **kwargs):
 @receiver(post_save , sender=Book)
 @receiver(post_delete, sender= Book )
 def invalidate_book_list_cache(sender,instance, **kwargs):
-    cache.delete_pattern(":1:book_list*")
+    try:
+       cache.delete_pattern(":1:book_list*")
+
+
+    except Exception as e:
+        logger.error(
+            f"[Cache Error] Failed to clear book cache | {str(e)}"
+        )   
 
 
 
 @receiver(post_save , sender=Author)
 @receiver(post_delete, sender= Author )
 def invalidate_author_list_cache(sender,instance, **kwargs):
-    cache.delete_pattern(":1:Author_list*")
+    try:
+       cache.delete_pattern(":1:Author_list*")
+
+    except Exception as e:
+        logger.error(
+            f"[Cache Error] Failed to clear author cache | "
+            f"Author: {instance.name} | Error: {str(e)}"
+        ) 
 

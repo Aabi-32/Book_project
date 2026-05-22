@@ -9,7 +9,8 @@ from .exception import (
     BorrowLimitReachedError,
     BookAlreadyBorrowedError,
     BookAlreadyReturnedError,
-    ActiveBorrowNotFoundError
+    ActiveBorrowNotFoundError,
+    LibraryException
 )
 import logging
 
@@ -39,89 +40,103 @@ class BookService:
     @transaction.atomic
     def borrow_book(book, member):
 
-    
-        if book.available_copies <= 0:
-            logger.error(
-                f"[Borrow Failed] No copies available | "
-                f"Book: {book.title} | User: {member.user.email}"
+        try:
+            if book.available_copies <= 0:
+                logger.error(
+                    f"[Borrow Failed] No copies available | "
+                    f"Book: {book.title} | User: {member.user.email}"
+                )
+                raise BookNotAvailableError(book.title)
+
+            if BorrowRecord.objects.filter(member=member, is_returned=False).count() >= 3:
+                raise BorrowLimitReachedError(member.user.first_name)
+
+            if BorrowRecord.objects.filter(book=book, member=member, is_returned=False).exists():
+                raise BookAlreadyBorrowedError(book.title)
+
+            updated = Book.objects.filter(pk=book.pk, available_copies__gt=0).update(
+                available_copies=F("available_copies") - 1
             )
-            raise BookNotAvailableError(book.title)
+            if updated == 0:
+                raise BookNotAvailableError(book.title)
 
-        if BorrowRecord.objects.filter(member=member, is_returned=False).count() >= 3:
-            raise BorrowLimitReachedError(member.user.first_name)
+            borrow_record = BorrowRecord.objects.create(
+                book=book,
+                member=member,
+                due_date=timezone.now().date() + timedelta(days=14),
+            )
 
-        if BorrowRecord.objects.filter(book=book, member=member, is_returned=False).exists():
-            raise BookAlreadyBorrowedError(book.title)
+            send_borrowed_book_email.delay(user = member.user , borrow_record=borrow_record, book=book)
 
-        updated = Book.objects.filter(pk=book.pk, available_copies__gt=0).update(
-            available_copies=F("available_copies") - 1
-        )
-        if updated == 0:
-            raise BookNotAvailableError(book.title)
+            Borrow_created.send(
+                sender=BookService,
+                borrow_record=borrow_record,
+                book=book,
+            )
 
-        borrow_record = BorrowRecord.objects.create(
-            book=book,
-            member=member,
-            due_date=timezone.now().date() + timedelta(days=14),
-        )
+            return borrow_record
+        except LibraryException:
+            raise
+        except Exception as e:  
+            logger.error(f"book can not be borrowed due to Server Error: {str(e)}")
+            raise
 
-        send_borrowed_book_email.delay(user = member.user , borrow_record=borrow_record, book=book)
-
-        Borrow_created.send(
-            sender=BookService,
-            borrow_record=borrow_record,
-            book=book,
-        )
-
-        return borrow_record
-         #exception here
+        
 
     @staticmethod
     @transaction.atomic
     def return_book(book, user):
 
-        if user.is_staff:
-            active_record = BorrowRecord.objects.filter(book=book, is_returned=False).first()
-            returned_record = BorrowRecord.objects.filter(book=book, is_returned=True).first()
-        else:
-            active_record = BorrowRecord.objects.filter(
-                book=book,
-                member=user.member_profile,
-                is_returned=False,
-            ).first()
+        try:
+            if user.is_staff:
+                active_record = BorrowRecord.objects.filter(book=book, is_returned=False).first()
+                returned_record = BorrowRecord.objects.filter(book=book, is_returned=True).first()
+            else:
+                active_record = BorrowRecord.objects.filter(
+                    book=book,
+                    member=user.member_profile,
+                    is_returned=False,
+                ).first()
 
-            returned_record = BorrowRecord.objects.filter(
-                book=book,
-                member=user.member_profile,
-                is_returned=True,
-            ).first()
+                returned_record = BorrowRecord.objects.filter(
+                    book=book,
+                    member=user.member_profile,
+                    is_returned=True,
+                ).first()
 
 
 
-        if returned_record:
-            raise BookAlreadyReturnedError(returned_record.book.title)
-        if active_record:
-            active_record.is_returned = True
-            active_record.return_date = timezone.now().date()
-            active_record.save(update_fields=["is_returned", "return_date"])
+            if returned_record:
+                raise BookAlreadyReturnedError(returned_record.book.title)
+            if active_record:
+                active_record.is_returned = True
+                active_record.return_date = timezone.now().date()
+                active_record.save(update_fields=["is_returned", "return_date"])
 
-            Book.objects.filter(pk=book.pk).update(
-                available_copies=F("available_copies") + 1
-            )
+                Book.objects.filter(pk=book.pk).update(
+                    available_copies=F("available_copies") + 1
+                )
 
-            send_returned_book_email.delay( user= user, borrow_record = active_record, book=book)
+                send_returned_book_email.delay( user= user, borrow_record = active_record, book=book)
 
-            Borrow_returned.send(
-                sender=BookService,
-                book=book,
-                borrow_record=active_record,
-                actor=user,
-            )
+                Borrow_returned.send(
+                    sender=BookService,
+                    book=book,
+                    borrow_record=active_record,
+                    actor=user,
+                )
 
-            return active_record
-        else:
-         raise ActiveBorrowNotFoundError(book.id)
+                return active_record
+            else:
+             raise ActiveBorrowNotFoundError(book.id)
+       
+        except LibraryException:
+          raise 
+        except Exception as e:
+          logger.error(f"book can not be returned due to Server Error: {str(e)}")
+          raise
+
+           
         
-         #exception here
 
         

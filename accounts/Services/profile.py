@@ -5,7 +5,7 @@ from ..models import CustomUser
 from books.models import Member
 from books.models import BorrowRecord
 from ..tasks import send_new_user_email
-from .exception import EmailAlreadyExistsError, ProfileCreationError
+from .exception import EmailAlreadyExistsError, ProfileCreationError , AccountException
 
 user_Rigetered= Signal()
 

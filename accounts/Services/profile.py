@@ -6,6 +6,9 @@ from books.models import Member
 from books.models import BorrowRecord
 from ..tasks import send_new_user_email
 from .exception import EmailAlreadyExistsError, ProfileCreationError , AccountException
+import logging
+
+logger = logging.getLogger('accounts.services')
 
 user_Rigetered= Signal()
 
@@ -27,28 +30,40 @@ class ProfileService:
             return user
         except IntegrityError as exc:
             raise EmailAlreadyExistsError(email) from exc
+        except AccountException:
+            raise
         except Exception as exc:
-            raise ProfileCreationError() from exc
+            logger.error(f"User can not be registered due Server Error: {str(exc)}")
+            raise 
+            
 
     
     @staticmethod
     @transaction.atomic()
     def update_user_profile( user ,  data):
+       
+       try: 
+           
+            if 'first_name' in data:
+                user.first_name = data['first_name']
+            if 'last_name' in data:
+                user.last_name = data['last_name']
+            user.save()    
 
-        if 'first_name' in data:
-            user.first_name = data['first_name']
-        if 'last_name' in data:
-            user.last_name = data['last_name']
-        user.save()    
+            member = user.member_profile
 
-        member = user.member_profile
+            if 'phone_number' in data:
+                member.phone_number= data['phone_number']   
+            member.save()   
 
-        if 'phone_number' in data:
-            member.phone_number= data['phone_number']   
-        member.save()     
+            return user
 
-        return user
+       except Exception as e:
+         logger.error(f"the Server could not update user due to : {str(e)}")
+         raise
+
         
+      
     @staticmethod
     def get_user_profile(user):
         

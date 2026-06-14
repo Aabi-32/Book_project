@@ -3,10 +3,13 @@ name: docker_bookprj
 services:
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
+    command: python manage.py runserver 0.0.0.0:8000 
+    # command: gunicorn config.wsgi:application -c gunicorn.conf.py
+    enterypoint: ["/app/entrypoint.sh"]
     container_name: first_cont
     ports:
         - "8000:8000"
+        # this will be romoved by the time of real prodcution
     volumes:
       - .:/app
     env_file:
@@ -18,22 +21,52 @@ services:
   db:
     image: postgres:alpine
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/data
     environment: 
      - POSTGRES_DB=${DB_NAME}
      - POSTGRES_USER=${DB_USER}
      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    healthcheck:
+     test: ["CMD-SHELL",  "pg_isready -U ${DB_USER}"]
+     interval: 10s
+     retries: 4
+     timeout: 5s
+
   redis:
     image: redis:latest
     container_name: redis-cache
-    ports:
-      - "6379:6379"
+    expose:
+      - "6379"
 
+#this fake email smmtp will be removed but i dont know the alternative 
   fake_smtp:
      image: mailhog/mailhog
      ports:
      - 1025:1025
      - 8025:8025
+
+  nginx:
+    image: nginx:latest
+    ports:
+     - "80:80"
+    volumes:
+     - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+     - web 
+
+  celery:
+      build: .
+      command: celery -A config worker -l info
+
+      volumes:
+        - .:/app
+
+      env_file:
+        - .env
+
+      depends_on:
+        - redis
+        - db      
 
 volumes:
   postgres_data:

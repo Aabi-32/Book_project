@@ -1,3 +1,4 @@
+echo "ENTRYPOINT STARTED"
 #!/bin/sh
 
 echo "Waiting for PostgreSQL..."
@@ -8,5 +9,7 @@ echo "PostgreSQL is ready."
 
 python manage.py makemigrations --noinput
 python manage.py migrate --noinput
+python manage.py collectstatic --noinput
 
-exec "$@"
+gunicorn config.wsgi:application -c gunicorn.conf.py 
+

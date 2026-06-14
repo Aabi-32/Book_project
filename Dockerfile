@@ -14,10 +14,11 @@ RUN pip install --upgrade pip
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+
 # Copy your project files
 COPY . .
 
-#RUN chmod +x entrypoint.sh
+RUN chmod +x entrypoint.sh
 
 # Expose the port Django runs on
 EXPOSE 8000

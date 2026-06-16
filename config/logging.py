@@ -222,7 +222,7 @@ LOGGERS = {
 
 
 
-LOGGING_CONFIG = {
+LOGGING_SETTINGS = {
     'version': 1,                   
     'disable_existing_loggers': False,  
     'formatters': FORMATTERS,       

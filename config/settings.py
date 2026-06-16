@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
-from config.logging import LOGGING_CONFIG , ensure_log_directory
+from config.logging import LOGGING_SETTINGS, ensure_log_directory
 
 ensure_log_directory()
 
@@ -191,7 +191,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles' 
 
 
-LOGGING = LOGGING_CONFIG
+LOGGING_CONFIG = 'logging.config.dictConfig'
+LOGGING = LOGGING_SETTINGS
 
 SECURE_SSL_REDIRECT = True          # redirect HTTP → HTTPS
 SESSION_COOKIE_SECURE = True        # cookies only over HTTPS

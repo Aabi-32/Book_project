@@ -24,4 +24,4 @@ RUN chmod +x entrypoint.sh
 EXPOSE 8000
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", "-c", "gunicorn.conf.py"]
+CMD ["gunicorn", "config.wsgi:application", "-c", "/app/gunicorn.conf.py"]

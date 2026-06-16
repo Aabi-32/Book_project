@@ -62,10 +62,11 @@ FORMATTERS = {
     
     # JSON: Machine-readable format for log aggregation systems
     # Used for: Production environments (sent to ELK Stack, Splunk, etc.)
-    'json': {
-        '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',  # Use JSON formatter class
-        'format': '%(timestamp)s %(level)s %(name)s %(message)s'
-    },
+    # Requires: pip install python-json-logger
+    # 'json': {
+    #     '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
+    #     'format': '%(timestamp)s %(level)s %(name)s %(message)s'
+    # },
 }
 
 

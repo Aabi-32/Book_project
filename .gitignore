@@ -12,8 +12,11 @@ __pycache__/
 *.pyd
 
 # --- Virtual Environments (Top Level) ---
-# This hides the folder "before" your BookPrj folder
 .test_vnv/
 venv/
 env
 *.logs
+
+# --- Generated at runtime ---
+staticfiles/
+logs/

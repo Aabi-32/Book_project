@@ -3,34 +3,33 @@ name: docker_bookprj
 services:
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000 
-    # command: gunicorn config.wsgi:application -c gunicorn.conf.py
-    enterypoint: ["/app/entrypoint.sh"]
     container_name: first_cont
-    ports:
-        - "8000:8000"
-        # this will be romoved by the time of real prodcution
     volumes:
       - .:/app
+      - static_volume:/app/staticfiles
     env_file:
       - .env
+    expose:
+      - "8000"
     depends_on:
-      - db
-      - redis
-    
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
   db:
     image: postgres:alpine
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    environment: 
-     - POSTGRES_DB=${DB_NAME}
-     - POSTGRES_USER=${DB_USER}
-     - POSTGRES_PASSWORD=${DB_PASSWORD}
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
     healthcheck:
-     test: ["CMD-SHELL",  "pg_isready -U ${DB_USER}"]
-     interval: 10s
-     retries: 4
-     timeout: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      retries: 4
+      timeout: 5s
 
   redis:
     image: redis:latest
@@ -38,35 +37,29 @@ services:
     expose:
       - "6379"
 
-#this fake email smmtp will be removed but i dont know the alternative 
-  fake_smtp:
-     image: mailhog/mailhog
-     ports:
-     - 1025:1025
-     - 8025:8025
-
   nginx:
     image: nginx:latest
     ports:
-     - "80:80"
+      - "80:80"
     volumes:
-     - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - static_volume:/app/staticfiles
     depends_on:
-     - web 
+      - web
 
   celery:
-      build: .
-      command: celery -A config worker -l info
-
-      volumes:
-        - .:/app
-
-      env_file:
-        - .env
-
-      depends_on:
-        - redis
-        - db      
+    build: .
+    command: celery -A config worker -l info
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
 volumes:
   postgres_data:
+  static_volume:

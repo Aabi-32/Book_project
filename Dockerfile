@@ -24,9 +24,4 @@ RUN chmod +x entrypoint.sh
 EXPOSE 8000
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
-
-#docker build -t bookstore-app .
-#docker run -p 8000:8000 --env-file .env bookstore-app
-
-#docker exec -it 1cba740cc41f6b67574d5c0eeb01c6b77fca5b169b6eb7b6b1b78e90b22e871c python manage.py createsuperuser
+CMD ["gunicorn", "config.wsgi:application", "-c", "gunicorn.conf.py"]

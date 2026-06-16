@@ -1,15 +1,17 @@
-echo "ENTRYPOINT STARTED"
 #!/bin/sh
 
-echo "Waiting for PostgreSQL..."
-while ! pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" > /dev/null 2>&1; do
-  sleep 1
-done
-echo "PostgreSQL is ready."
+echo "ENTRYPOINT STARTED"
 
-python manage.py makemigrations --noinput
-python manage.py migrate --noinput
-python manage.py collectstatic --noinput
+# Only run DB setup for the web container, not celery
+if [ "$1" = "gunicorn" ]; then
+    echo "Waiting for PostgreSQL..."
+    while ! pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" > /dev/null 2>&1; do
+        sleep 1
+    done
+    echo "PostgreSQL is ready."
 
-gunicorn config.wsgi:application -c gunicorn.conf.py 
+    python manage.py migrate --noinput
+    python manage.py collectstatic --noinput
+fi
 
+exec "$@"

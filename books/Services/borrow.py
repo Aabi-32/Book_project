@@ -94,7 +94,11 @@ class BorrowService:
 
             record.save(update_fields=['due_date'])
 
-            send_extended_borrow_email.delay(user= record.member.user, borrow_record= record, book= record.book)
+            send_extended_borrow_email.delay(
+                user_id=record.member.user.id,
+                borrow_record_id=record.id,
+                book_id=record.book.id,
+            )
 
             Extent_Borrow.send(
                 sender=BorrowService,

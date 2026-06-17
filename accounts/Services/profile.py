@@ -26,7 +26,7 @@ class ProfileService:
             )
 
             Member.objects.create(user=user, phone_number=phone_number)
-            send_new_user_email.delay(user)
+            send_new_user_email.delay(user.id)
             return user
         except IntegrityError as exc:
             raise EmailAlreadyExistsError(email) from exc

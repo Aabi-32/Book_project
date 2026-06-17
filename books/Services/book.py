@@ -66,7 +66,11 @@ class BookService:
                 due_date=timezone.now().date() + timedelta(days=14),
             )
 
-            send_borrowed_book_email.delay(user = member.user , borrow_record=borrow_record, book=book)
+            send_borrowed_book_email.delay(
+                user_id=member.user.id,
+                borrow_record_id=borrow_record.id,
+                book_id=book.id,
+            )
 
             Borrow_created.send(
                 sender=BookService,
@@ -117,7 +121,11 @@ class BookService:
                     available_copies=F("available_copies") + 1
                 )
 
-                send_returned_book_email.delay( user= user, borrow_record = active_record, book=book)
+                send_returned_book_email.delay(
+                    user_id=user.id,
+                    borrow_record_id=active_record.id,
+                    book_id=book.id,
+                )
 
                 Borrow_returned.send(
                     sender=BookService,

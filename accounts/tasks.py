@@ -2,24 +2,21 @@ from celery import shared_task
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.contrib.auth import get_user_model
 import logging
 
 logger = logging.getLogger('celery.tasks')
 
 @shared_task
-def send_new_user_email(user):
-    
+def send_new_user_email(user_id):
+    User = get_user_model()
     try:
-        # Create context for email template
+        user = User.objects.get(pk=user_id)
         context = {
             'user': user,
             'membership_date': timezone.now().strftime('%B %d, %Y'),
         }
-        
-        # Render HTML email template
         html_message = render_to_string('emails/welcome_email.html', context)
-        
-        # Send email with HTML content
         send_mail(
             subject='Welcome to BookPrj Library',
             message='Welcome to BookPrj Library! Your account has been created successfully.',
@@ -28,7 +25,7 @@ def send_new_user_email(user):
             html_message=html_message,
             fail_silently=False
         )
+    except User.DoesNotExist:
+        logger.error(f"User with id {user_id} does not exist")
     except Exception as e:
-        logger.error(f"Error sending welcome email to {user.email}: {str(e)}")
-        
-    
+        logger.error(f"Error sending welcome email to user_id {user_id}: {str(e)}")

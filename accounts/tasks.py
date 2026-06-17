@@ -20,7 +20,7 @@ def send_new_user_email(user_id):
         send_mail(
             subject='Welcome to BookPrj Library',
             message='Welcome to BookPrj Library! Your account has been created successfully.',
-            from_email='admin@djan.com',
+            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
             recipient_list=[user.email],
             html_message=html_message,
             fail_silently=False

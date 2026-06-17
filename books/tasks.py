@@ -28,8 +28,8 @@ def send_borrowed_book_email(user_id, book_id, borrow_record_id, **kwargs):
         send_mail(
             subject='Borrow Confirmed',
             recipient_list=[user.email],
-            from_email='admin@bookprj.com',
-            fail_silently=True,
+            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            fail_silently=False,
             html_message=html_message
         )
     except Exception as e:
@@ -56,8 +56,8 @@ def send_returned_book_email(user_id, borrow_record_id, book_id, **kwargs):
         send_mail(
             subject='Return Confirmed',
             recipient_list=[user.email],
-            from_email='admin@bookprj.com',
-            fail_silently=True,
+            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            fail_silently=False,
             html_message=html_message
         )
     except Exception as e:
@@ -85,8 +85,8 @@ def send_extended_borrow_email(user_id, borrow_record_id, book_id, **kwargs):
         send_mail(
             subject='Due date Extended',
             recipient_list=[user.email],
-            from_email='admin@bookprj.com',
-            fail_silently=True,
+            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            fail_silently=False,
             html_message=html_message
         )
     except Exception as e:

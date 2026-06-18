@@ -88,9 +88,11 @@ CACHES = {
 
 # --- Celery ---
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://redis-cache:6379/2')
+CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://redis-cache:6379/3')
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_ACCEPT_CONTENT = ['json']
+CELERY_RESULT_EXPIRES = 3600  # Tasks results expire after 1 hour
 
 # --- DRF ---
 REST_FRAMEWORK = {

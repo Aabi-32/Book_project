@@ -10,6 +10,7 @@ logger = logging.getLogger('celery.tasks')
 @shared_task
 def send_new_user_email(user_id):
     User = get_user_model()
+    logger.info(f"[TASK STARTED] send_new_user_email with user_id={user_id}")
     try:
         user = User.objects.get(pk=user_id)
         context = {
@@ -25,7 +26,8 @@ def send_new_user_email(user_id):
             html_message=html_message,
             fail_silently=False
         )
+        logger.info(f"[TASK SUCCESS] send_new_user_email sent to {user.email}")
     except User.DoesNotExist:
-        logger.error(f"User with id {user_id} does not exist")
+        logger.error(f"[TASK ERROR] User with id {user_id} does not exist")
     except Exception as e:
-        logger.error(f"Error sending welcome email to user_id {user_id}: {str(e)}")
+        logger.error(f"[TASK ERROR] Error sending welcome email to user_id {user_id}: {str(e)}", exc_info=True)

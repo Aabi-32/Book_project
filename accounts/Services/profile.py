@@ -27,6 +27,7 @@ class ProfileService:
 
             Member.objects.create(user=user, phone_number=phone_number)
             send_new_user_email.delay(user.id)
+            logger.info(f"[TASK QUEUED] send_new_user_email for user {user.id}")
             return user
         except IntegrityError as exc:
             raise EmailAlreadyExistsError(email) from exc

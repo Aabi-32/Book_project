@@ -99,6 +99,7 @@ class BorrowService:
                 borrow_record_id=record.id,
                 book_id=record.book.id,
             )
+            logger.info(f"[TASK QUEUED] send_extended_borrow_email for user {record.member.user.id}, book {record.book.id}")
 
             Extent_Borrow.send(
                 sender=BorrowService,

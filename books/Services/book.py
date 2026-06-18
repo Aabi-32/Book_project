@@ -71,6 +71,7 @@ class BookService:
                 borrow_record_id=borrow_record.id,
                 book_id=book.id,
             )
+            logger.info(f"[TASK QUEUED] send_borrowed_book_email for user {member.user.id}, book {book.id}")
 
             Borrow_created.send(
                 sender=BookService,
@@ -126,6 +127,7 @@ class BookService:
                     borrow_record_id=active_record.id,
                     book_id=book.id,
                 )
+                logger.info(f"[TASK QUEUED] send_returned_book_email for user {user.id}, book {book.id}")
 
                 Borrow_returned.send(
                     sender=BookService,

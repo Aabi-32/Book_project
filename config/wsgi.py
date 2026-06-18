@@ -13,4 +13,8 @@ from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', os.environ.get('DJANGO_SETTINGS_MODULE', 'config.setting.development'))
 
+# Initialize Django first
 application = get_wsgi_application()
+
+# Then import and initialize Celery to ensure it's set up with the same Django instance
+from .celery import app as celery_app  # noqa

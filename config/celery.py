@@ -13,6 +13,11 @@ app = Celery('config')
 #   should have a `CELERY_` prefix.
 app.config_from_object('django.conf:settings', namespace='CELERY')
 
+# Explicitly set broker options to ensure messages are persisted
+app.conf.broker_connection_retry_on_startup = True
+app.conf.broker_connection_retry = True
+app.conf.broker_connection_max_retries = 10
+
 # Load task modules from all registered Django apps.
 app.autodiscover_tasks()
 

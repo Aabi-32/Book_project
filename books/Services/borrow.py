@@ -1,4 +1,5 @@
 from django.core.exceptions import ObjectDoesNotExist
+from django.db import transaction
 from ..models import Book, BorrowRecord
 from django.utils import timezone
 from datetime import timedelta ,datetime
@@ -94,12 +95,17 @@ class BorrowService:
 
             record.save(update_fields=['due_date'])
 
-            send_extended_borrow_email.delay(
-                user_id=record.member.user.id,
-                borrow_record_id=record.id,
-                book_id=record.book.id,
+            user_id = record.member.user.id
+            borrow_record_id = record.id
+            book_id = record.book.id
+            transaction.on_commit(
+                lambda: send_extended_borrow_email.delay(
+                    user_id=user_id,
+                    borrow_record_id=borrow_record_id,
+                    book_id=book_id,
+                )
             )
-            logger.info(f"[TASK QUEUED] send_extended_borrow_email for user {record.member.user.id}, book {record.book.id}")
+            logger.info(f"[TASK QUEUED] send_extended_borrow_email for user {user_id}, book {book_id}")
 
             Extent_Borrow.send(
                 sender=BorrowService,

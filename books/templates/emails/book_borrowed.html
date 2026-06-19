@@ -1,0 +1,12 @@
+{% extends "emails/base.html" %}
+
+{% block header %} Book Borrowed {% endblock header %}
+
+{% block content %}
+    <p>Hello {{ user.first_name }},</p>
+    <p>You have successfully borrowed the following book:</p>
+    <p><strong>{{ book.title }}</strong> by {{ book.author }}</p>
+    <p>Please return the book by {{ due_date }}.</p>
+    <p>Happy reading! 📚</p>
+{% endblock %}
+

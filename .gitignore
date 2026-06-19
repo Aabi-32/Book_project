@@ -2,8 +2,6 @@
 .env
 db.sqlite3
 full_backup.json
-templates/
-emails/
 
 # --- Python Cache Files ---
 __pycache__/

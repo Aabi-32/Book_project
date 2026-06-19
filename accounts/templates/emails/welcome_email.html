@@ -1,0 +1,33 @@
+{% extends "emails/base.html" %}
+
+{% block header %}Welcome to BookPrj Library{% endblock header %}
+{% block content %}
+        <div style=" background-color: #ffffff;  margin: 10px ; padding: 10px; border-radius:4px ; font-size: 15px; align-items: center; border-bottom: solid 5px rgb(8, 182, 147)">
+            <h1>🎉 Welcome to BookPrj Library</h1>
+        </div>
+
+        
+        <div style="color: #333333; line-height: 1.6;">
+            <h2 style="color: #007bff; font-size: 20px;">Hello, {{ user.first_name }}!</h2>
+            
+            <p>Welcome to our library system!</p>
+            
+            <div style="background-color: #f9f9f9; padding: 15px; border-left: solid 8px #007bff ; border-right: solid 8px #007bff ; margin: 20px 0;">
+                <p><strong>Account Created Successfully</strong></p>
+                <p>Email: <strong>{{ user.email }}</strong></p>
+                <p>Username: <strong>{{ user.last_name }}</strong></p>
+                <p>Membership Date: <strong>{{ membership_date }}</strong></p>
+            </div>
+            
+            <p>Your account has been created and is ready to use. You can now:</p>
+            <ul>
+                <li>Browse our collection of books</li>
+                <li>Borrow books from our library</li>
+                <li>Manage your borrowing history</li>
+                <li>View your account details</li>
+            </ul>
+         
+        </div>
+{% endblock %}
+       
+ 

@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+
+{% block header %} Borrow Date Extended {% endblock header %}
+
+{% block content %}
+    <p>Hello {{ user.first_name }},</p>
+    <p>The due date for the following book has been extended:</p>
+    <p><strong>{{ book.title }}</strong> by {{ book.author }}</p>
+    <p>New due date: {{ new_due_date }}</p>
+    <p>Thank you for your prompt action!</p>
+{% endblock %}

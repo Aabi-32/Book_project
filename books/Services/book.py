@@ -66,12 +66,17 @@ class BookService:
                 due_date=timezone.now().date() + timedelta(days=14),
             )
 
-            send_borrowed_book_email.delay(
-                user_id=member.user.id,
-                borrow_record_id=borrow_record.id,
-                book_id=book.id,
+            user_id = member.user.id
+            borrow_record_id = borrow_record.id
+            book_id = book.id
+            transaction.on_commit(
+                lambda: send_borrowed_book_email.delay(
+                    user_id=user_id,
+                    borrow_record_id=borrow_record_id,
+                    book_id=book_id,
+                )
             )
-            logger.info(f"[TASK QUEUED] send_borrowed_book_email for user {member.user.id}, book {book.id}")
+            logger.info(f"[TASK QUEUED] send_borrowed_book_email for user {user_id}, book {book_id}")
 
             Borrow_created.send(
                 sender=BookService,
@@ -122,12 +127,17 @@ class BookService:
                     available_copies=F("available_copies") + 1
                 )
 
-                send_returned_book_email.delay(
-                    user_id=user.id,
-                    borrow_record_id=active_record.id,
-                    book_id=book.id,
+                user_id = user.id
+                borrow_record_id = active_record.id
+                book_id = book.id
+                transaction.on_commit(
+                    lambda: send_returned_book_email.delay(
+                        user_id=user_id,
+                        borrow_record_id=borrow_record_id,
+                        book_id=book_id,
+                    )
                 )
-                logger.info(f"[TASK QUEUED] send_returned_book_email for user {user.id}, book {book.id}")
+                logger.info(f"[TASK QUEUED] send_returned_book_email for user {user_id}, book {book_id}")
 
                 Borrow_returned.send(
                     sender=BookService,

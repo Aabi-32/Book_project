@@ -1,5 +1,5 @@
-from django.utils import timezone
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.dispatch import Signal
 from ..models import CustomUser
 from books.models import Member
@@ -26,7 +26,8 @@ class ProfileService:
             )
 
             Member.objects.create(user=user, phone_number=phone_number)
-            send_new_user_email.delay(user.id)
+            user_id = user.id
+            transaction.on_commit(lambda uid=user_id: send_new_user_email.delay(uid))
             logger.info(f"[TASK QUEUED] send_new_user_email for user {user.id}")
             return user
         except IntegrityError as exc:

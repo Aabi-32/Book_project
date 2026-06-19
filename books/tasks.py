@@ -28,10 +28,11 @@ def send_borrowed_book_email(user_id, book_id, borrow_record_id, **kwargs):
         html_message = render_to_string('emails/book_borrowed.html', context)
         send_mail(
             subject='Borrow Confirmed',
+            message=f'You borrowed "{book.title}". Due date: {borrow_record.due_date}.',
+            from_email=None,
             recipient_list=[user.email],
-            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            html_message=html_message,
             fail_silently=False,
-            html_message=html_message
         )
         logger.info(f"[TASK SUCCESS] send_borrowed_book_email sent to {user.email}")
     except Exception as e:
@@ -59,10 +60,11 @@ def send_returned_book_email(user_id, borrow_record_id, book_id, **kwargs):
         html_message = render_to_string('emails/book_returned.html', context)
         send_mail(
             subject='Return Confirmed',
+            message=f'Thank you for returning "{book.title}".',
+            from_email=None,
             recipient_list=[user.email],
-            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            html_message=html_message,
             fail_silently=False,
-            html_message=html_message
         )
         logger.info(f"[TASK SUCCESS] send_returned_book_email sent to {user.email}")
     except Exception as e:
@@ -91,10 +93,11 @@ def send_extended_borrow_email(user_id, borrow_record_id, book_id, **kwargs):
         html_message = render_to_string('emails/borrow_date_extended_email.html', context)
         send_mail(
             subject='Due date Extended',
+            message=f'The due date for "{book.title}" has been extended to {borrow_record.due_date}.',
+            from_email=None,
             recipient_list=[user.email],
-            from_email=None,  # uses DEFAULT_FROM_EMAIL from settings
+            html_message=html_message,
             fail_silently=False,
-            html_message=html_message
         )
         logger.info(f"[TASK SUCCESS] send_extended_borrow_email sent to {user.email}")
     except Exception as e:

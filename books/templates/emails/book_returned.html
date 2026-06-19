@@ -1,0 +1,10 @@
+{% extends "emails/base.html" %}
+
+{% block header %} Book Returned {% endblock header %}
+
+{% block content %}
+    <p>Hello {{ user.first_name }},</p>
+    <p>You have successfully returned the following book:</p>
+    <p><strong>{{ book.title }}</strong> by {{ book.author }}</p>
+    <p>Thank you for returning the book on time. We hope you enjoyed reading it!</p>
+{% endblock %}
